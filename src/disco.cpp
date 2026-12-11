@@ -45,6 +45,46 @@ Disco& Disco::operator=(const Disco& otro) {
     return *this;
 }
 
+Disco::~Disco() {
+    delete[] titulo;
+    titulo = nullptr;
+    delete[] artista;
+    artista = nullptr;
+    liberarCanciones();
+}
+
+int Disco::getId() const {
+    return id;
+}
+
+const char* Disco::getTitulo() const {
+    return titulo;
+}
+
+const char* Disco::getArtista() const {
+    return artista;
+}
+
+const Cancion* Disco::getCanciones() const {
+    return canciones;
+}
+
+int Disco::getCantidadCanciones() const {
+    return cantidadCanciones;
+}
+
+void Disco::setId(int id) {
+    this->id = id;
+}
+
+void Disco::setTitulo(const char* titulo) {
+    copiarCadena(this->titulo, titulo);
+}
+
+void Disco::setArtista(const char* artista) {
+    copiarCadena(this->artista, artista);
+}
+
 
 void Disco::setCanciones(const Cancion* nuevasCanciones, int cantidad) {
     // 1. Limpiar el arreglo actual antes de reasignar
@@ -61,4 +101,23 @@ void Disco::setCanciones(const Cancion* nuevasCanciones, int cantidad) {
         canciones[i] = nuevasCanciones[i];
     }
     cantidadCanciones = cantidad;
+}
+
+void Disco::setCantidadCanciones(int cantidadCanciones) {
+    this->cantidadCanciones = cantidadCanciones;
+}
+
+void Disco::agregarCancion(const Cancion& nuevaCancion) {
+    int nuevaCantidad = cantidadCanciones + 1;
+    Cancion* nuevoArreglo = new Cancion[nuevaCantidad];
+
+    for (int i = 0; i < cantidadCanciones; ++i) {
+        nuevoArreglo[i] = canciones[i];
+    }
+
+    nuevoArreglo[cantidadCanciones] = nuevaCancion;
+
+    delete[] canciones;
+    canciones = nuevoArreglo;
+    cantidadCanciones = nuevaCantidad;
 }
