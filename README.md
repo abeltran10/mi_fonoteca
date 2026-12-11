@@ -6,3 +6,7 @@ Aplicación desarrollada con C++ para reproducir mp3 desde tu propia fonoteca. U
 ### Demo
 
 
+
+https://github.com/user-attachments/assets/53233b49-0dbc-4ae8-be7b-a1252710c15f
+
+
