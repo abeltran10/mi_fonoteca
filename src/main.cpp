@@ -4,6 +4,8 @@
 #include "repositorio.h"
 #include "reproductor.h"
 
+#include <termios.h>
+#include <unistd.h>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -13,6 +15,36 @@ namespace {
 void limpiarEntrada() {
     std::cin.clear();
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+}
+
+char leerTeclaSinBloqueo() {
+    struct termios viejo{};
+    struct termios nuevo{};
+    if (tcgetattr(STDIN_FILENO, &viejo) != 0) {
+        return '\0';
+    }
+
+    nuevo = viejo;
+    nuevo.c_lflag &= static_cast<tcflag_t>(~(ICANON | ECHO));
+    tcsetattr(STDIN_FILENO, TCSANOW, &nuevo);
+
+    fd_set set;
+    FD_ZERO(&set);
+    FD_SET(STDIN_FILENO, &set);
+
+    struct timeval tv{};
+    tv.tv_sec = 0;
+    tv.tv_usec = 50000;
+
+    char tecla = '\0';
+    if (select(STDIN_FILENO + 1, &set, nullptr, nullptr, &tv) > 0) {
+        if (read(STDIN_FILENO, &tecla, 1) <= 0) {
+            tecla = '\0';
+        }
+    }
+
+    tcsetattr(STDIN_FILENO, TCSANOW, &viejo);
+    return tecla;
 }
 
 const Disco* buscarDiscoPorId(const Coleccion& coleccion, int idBuscado) {
@@ -111,9 +143,31 @@ void menuDisco(const Disco& disco, Reproductor& reproductor) {
             continue;
         }
 
+        std::cout << "Controles: [p] Pausar/Reanudar | [s/q] Parar y volver al menú\n" << std::flush;
+
         std::cout << "Reproduciendo: "
                   << (cancion->getTitulo() ? cancion->getTitulo() : "Sin título") << "\n";
-        reproductor.reproducirCancion(cancion);
+        if (!reproductor.reproducirCancion(cancion)) {
+            continue;
+        }
+
+        while (reproductor.estaReproduciendo() || reproductor.estaEnPausa()) {
+            char tecla = leerTeclaSinBloqueo();
+            if (tecla == 's' || tecla == 'S' || tecla == 'q' || tecla == 'Q') {
+                reproductor.detener();
+                std::cout << "\nReproducción detenida.\n";
+                break;
+            }
+            if (tecla == 'p' || tecla == 'P') {
+                if (reproductor.estaEnPausa()) {
+                    reproductor.reanudar();
+                    std::cout << "\nReanudado.\n" << std::flush;
+                } else {
+                    reproductor.pausar();
+                    std::cout << "\nPausado.\n" << std::flush;
+                }
+            }
+        }
     }
 }
 
