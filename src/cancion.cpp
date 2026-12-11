@@ -37,7 +37,7 @@ Cancion& Cancion::operator=(const Cancion& otra) {
     return *this;
 }
 
-Cancion:: ~Cancion() {
+Cancion::~Cancion() {
     delete[] titulo;
     titulo = nullptr;
     delete[] rutaMp3;    
