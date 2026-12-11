@@ -1,52 +1,18 @@
+#include "cancion.h"
 #include "coleccion.h"
 #include "disco.h"
-#include "cancion.h"
 #include "repositorio.h"
 #include "reproductor.h"
 
-#include <cctype>
-#include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <string>
 
 namespace {
 
-std::string leerLineaTrim(const std::string& prompt) {
-    std::cout << prompt;
-    std::string linea;
-    if (!std::getline(std::cin, linea)) {
-        return "q";
-    }
-
-    while (!linea.empty() && std::isspace(static_cast<unsigned char>(linea.front()))) {
-        linea.erase(linea.begin());
-    }
-    while (!linea.empty() && std::isspace(static_cast<unsigned char>(linea.back()))) {
-        linea.pop_back();
-    }
-    return linea;
-}
-
-bool esComandoVolver(const std::string& entrada) {
-    return entrada == "q" || entrada == "Q";
-}
-
-bool parsearEnteroPositivo(const std::string& entrada, int& valor) {
-    if (entrada.empty()) {
-        return false;
-    }
-    for (char c : entrada) {
-        if (!std::isdigit(static_cast<unsigned char>(c))) {
-            return false;
-        }
-    }
-    char* fin = nullptr;
-    long num = std::strtol(entrada.c_str(), &fin, 10);
-    if (fin == entrada.c_str() || *fin != '\0' || num <= 0) {
-        return false;
-    }
-    valor = static_cast<int>(num);
-    return true;
+void limpiarEntrada() {
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
 
 const Disco* buscarDiscoPorId(const Coleccion& coleccion, int idBuscado) {
@@ -103,35 +69,45 @@ void menuDisco(const Disco& disco, Reproductor& reproductor) {
     while (true) {
         mostrarCancionesDisco(disco);
         std::cout << "\nOpciones:\n"
-                  << "  - Escribe el ID de una canción para reproducirla\n"
-                  << "  - Escribe 'todo' (o 't') para reproducir el disco completo\n"
-                  << "  - Escribe 'q' para volver a la colección\n";
+                  << "  - ID de canción para reproducirla\n"
+                  << "  - 'todo' para reproducir el disco\n"
+                  << "  - 'p' pausar | 'r' reanudar | 's' parar\n"
+                  << "  - 'q' volver a la colección\n> ";
 
-        std::string opcion = leerLineaTrim("> ");
-        if (esComandoVolver(opcion)) {
+        std::string entrada;
+        if (!(std::cin >> entrada)) {
+            limpiarEntrada();
+            continue;
+        }
+
+        if (entrada == "q" || entrada == "Q") {
             reproductor.detener();
             return;
         }
-
-        if (opcion == "todo" || opcion == "TODO" || opcion == "t" || opcion == "T") {
-            if (disco.getCantidadCanciones() <= 0) {
-                std::cout << "No hay canciones para reproducir en este disco.\n";
-                continue;
-            }
-            std::cout << "Reproduciendo disco completo...\n";
+        if (entrada == "s" || entrada == "S") {
+            reproductor.detener();
+            std::cout << "Reproducción detenida.\n";
+            continue;
+        }
+        if (entrada == "p" || entrada == "P") {
+            reproductor.pausar();
+            std::cout << "En pausa.\n";
+            continue;
+        }
+        if (entrada == "r" || entrada == "R") {
+            reproductor.reanudar();
+            std::cout << "Reanudando.\n";
+            continue;
+        }
+        if (entrada == "todo" || entrada == "TODO") {
             reproductor.reproducirDisco(&disco, 0);
             continue;
         }
 
-        int idCancion = 0;
-        if (!parsearEnteroPositivo(opcion, idCancion)) {
-            std::cout << "Entrada no válida. Introduce un ID numérico, 'todo' o 'q'.\n";
-            continue;
-        }
-
+        int idCancion = std::stoi(entrada);
         const Cancion* cancion = buscarCancionPorId(disco, idCancion);
         if (cancion == nullptr) {
-            std::cout << "No se encontró ninguna canción con ID " << idCancion << " en este disco.\n";
+            std::cout << "No se encontró ninguna canción con ID " << idCancion << ".\n";
             continue;
         }
 
@@ -149,7 +125,6 @@ void listarYSeleccionarDisco(const Coleccion& coleccion, Reproductor& reproducto
 
         if (discos == nullptr || total <= 0) {
             std::cout << "No hay discos cargados en la colección.\n";
-            leerLineaTrim("Pulsa 'q' para volver al menú principal: ");
             return;
         }
 
@@ -161,19 +136,18 @@ void listarYSeleccionarDisco(const Coleccion& coleccion, Reproductor& reproducto
                       << "\n";
         }
 
-        std::cout << "\nIntroduce el ID del disco o 'q' para volver al menú:\n";
-        std::string entrada = leerLineaTrim("> ");
-
-        if (esComandoVolver(entrada)) {
-            return;
-        }
-
-        int idDisco = 0;
-        if (!parsearEnteroPositivo(entrada, idDisco)) {
-            std::cout << "ID no válido. Introduce un número de ID o 'q'.\n";
+        std::cout << "\nIntroduce el ID del disco o 'q' para volver al menú:\n> ";
+        std::string entrada;
+        if (!(std::cin >> entrada)) {
+            limpiarEntrada();
             continue;
         }
 
+        if (entrada == "q" || entrada == "Q") {
+            return;
+        }
+
+        int idDisco = std::stoi(entrada);
         const Disco* disco = buscarDiscoPorId(coleccion, idDisco);
         if (disco == nullptr) {
             std::cout << "No existe un disco con ID " << idDisco << ".\n";
@@ -203,24 +177,26 @@ int main() {
         std::cout << "\n==============================\n"
                   << "        FONOTECA C++\n"
                   << "==============================\n"
-                  << "1 - Listar colección\n"
-                  << "2 - Salir\n"
-                  << "(También puedes usar 'q' para salir)\n";
+                  << "1-Listar coleccion\n"
+                  << "2-Salir\n> ";
 
-        std::string opcion = leerLineaTrim("> ");
+        std::string opcion;
+        if (!(std::cin >> opcion)) {
+            limpiarEntrada();
+            continue;
+        }
 
-        if (opcion == "2" || esComandoVolver(opcion)) {
+        if (opcion == "2" || opcion == "q" || opcion == "Q") {
             break;
         }
 
         if (opcion == "1") {
             listarYSeleccionarDisco(coleccion, reproductor);
         } else {
-            std::cout << "Opción no válida. Selecciona 1, 2 o 'q'.\n";
+            std::cout << "Opción no válida.\n";
         }
     }
 
     reproductor.apagar();
-    std::cout << "Hasta pronto.\n";
     return 0;
 }

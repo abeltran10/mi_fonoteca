@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_DIR="${1:-coleccion}"
+BASE_DIR="${1:-$HOME/Música/coleccion}"
 OUT_SQL="${2:-inserts.sql}"
 
 if [ ! -d "$BASE_DIR" ]; then
     echo "Error: no existe el directorio '$BASE_DIR'" >&2
     exit 1
 fi
+
+# Resuelve la ruta absoluta completa de BASE_DIR
+BASE_DIR_ABS=$(cd "$BASE_DIR" && pwd)
 
 sql_escape() {
     printf '%s' "$1" | sed "s/'/''/g"
@@ -20,7 +23,7 @@ cancion_id=1
 
 shopt -s nullglob
 
-for dir_disco in "$BASE_DIR"/*/; do
+for dir_disco in "$BASE_DIR_ABS"/*/; do
     nombre_carpeta=$(basename "$dir_disco")
 
     # Separa "<titulo> - <artista>" en la última ocurrencia de " - "
@@ -43,10 +46,10 @@ for dir_disco in "$BASE_DIR"/*/; do
 
         nombre_archivo=$(basename "$mp3")
         titulo_cancion="${nombre_archivo%.*}"
-        ruta_mp3="$mp3"
+        ruta_completa="$mp3"
 
         t_cancion_esc=$(sql_escape "$titulo_cancion")
-        r_mp3_esc=$(sql_escape "$ruta_mp3")
+        r_mp3_esc=$(sql_escape "$ruta_completa")
 
         printf "INSERT INTO canciones (id, disco, titulo, ruta_mp3) VALUES (%d, %d, '%s', '%s');\n" \
             "$cancion_id" "$disco_id" "$t_cancion_esc" "$r_mp3_esc" >> "$OUT_SQL"
@@ -57,4 +60,4 @@ for dir_disco in "$BASE_DIR"/*/; do
     disco_id=$((disco_id + 1))
 done
 
-echo "Generado '$OUT_SQL' con éxito."
+echo "Generado '$OUT_SQL' desde '$BASE_DIR_ABS' con éxito."

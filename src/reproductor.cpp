@@ -1,7 +1,46 @@
 #define MINIAUDIO_IMPLEMENTATION
 #include "reproductor.h"
+
+#include <sys/select.h>
+#include <termios.h>
+#include <unistd.h>
+
 #include <cstring>
 #include <iostream>
+
+namespace {
+
+char leerTeclaSinBloqueo() {
+    struct termios viejo{};
+    struct termios nuevo{};
+    if (tcgetattr(STDIN_FILENO, &viejo) != 0) {
+        return '\0';
+    }
+
+    nuevo = viejo;
+    nuevo.c_lflag &= static_cast<tcflag_t>(~(ICANON | ECHO));
+    tcsetattr(STDIN_FILENO, TCSANOW, &nuevo);
+
+    fd_set set;
+    FD_ZERO(&set);
+    FD_SET(STDIN_FILENO, &set);
+
+    struct timeval tv{};
+    tv.tv_sec = 0;
+    tv.tv_usec = 50000;
+
+    char tecla = '\0';
+    if (select(STDIN_FILENO + 1, &set, nullptr, nullptr, &tv) > 0) {
+        if (read(STDIN_FILENO, &tecla, 1) <= 0) {
+            tecla = '\0';
+        }
+    }
+
+    tcsetattr(STDIN_FILENO, TCSANOW, &viejo);
+    return tecla;
+}
+
+} // namespace
 
 void Reproductor::copiarCadena(char*& destino, const char* origen) {
     delete[] destino;
@@ -99,6 +138,7 @@ bool Reproductor::reproducirCancion(const Cancion* cancion) {
 
     copiarCadena(rutaActual, cancion->getRutaMp3());
     enPausa = false;
+
     return true;
 }
 
@@ -120,16 +160,36 @@ bool Reproductor::reproducirDisco(const Disco* disco, int indiceInicio) {
     const Cancion* pistas = disco->getCanciones();
     int total = disco->getCantidadCanciones();
 
+    std::cout << "Controles: [p] Pausar/Reanudar | [n] Siguiente | [s/q] Parar\n";
+
     for (int i = indiceInicio; i < total; ++i) {
         if (!reproducirCancion(&pistas[i])) {
             continue;
         }
 
         std::cout << "Reproduciendo [" << (i + 1) << "/" << total << "]: "
-                  << pistas[i].getTitulo() << "\n";
+                  << (pistas[i].getTitulo() ? pistas[i].getTitulo() : "Sin título") << "\n";
 
         while (estaReproduciendo() || estaEnPausa()) {
-            ma_sleep(100);
+            char tecla = leerTeclaSinBloqueo();
+            if (tecla == 's' || tecla == 'S' || tecla == 'q' || tecla == 'Q') {
+                detener();
+                std::cout << "Reproducción de disco detenida.\n";
+                return true;
+            }
+            if (tecla == 'n' || tecla == 'N') {
+                detener();
+                break;
+            }
+            if (tecla == 'p' || tecla == 'P') {
+                if (estaEnPausa()) {
+                    reanudar();
+                    std::cout << "Reanudado.\n";
+                } else {
+                    pausar();
+                    std::cout << "Pausado.\n";
+                }
+            }
         }
     }
 
