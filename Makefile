@@ -1,6 +1,6 @@
 CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -MMD -MP
-LDFLAGS  := -lsqlite3
+LDFLAGS := -lsqlite3 -lpthread -ldl -lm
 
 SRC_DIR  := src
 OBJ_DIR  := build
