@@ -1,0 +1,101 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+enum EstadoReproduccion {
+  DETENIDO
+  REPRODUCIENDO
+  PAUSADO
+}
+
+class Cancion {
+  - int id
+  - int numeroPista
+  - char titulo[120]
+  - int duracionSeg
+  - char rutaArchivo[260]
+  + Cancion()
+  + int getId() const
+  + int getNumeroPista() const
+  + const char* getTitulo() const
+  + int getDuracionSeg() const
+  + const char* getRutaArchivo() const
+}
+
+class Disco {
+  - int id
+  - char titulo[120]
+  - char artista[120]
+  - int anio
+  - Cancion* canciones
+  - int cantidadCanciones
+  - int capacidadCanciones
+  - void redimensionarCanciones()
+  + Disco()
+  + ~Disco()
+  + bool agregarCancion(const Cancion& cancion)
+  + int getId() const
+  + const char* getTitulo() const
+  + const char* getArtista() const
+  + int getAnio() const
+  + int getCantidadCanciones() const
+  + const Cancion* getCancionEn(int indice) const
+}
+
+class Coleccion {
+  - Disco* discos
+  - int cantidadDiscos
+  - int capacidadDiscos
+  - void redimensionarDiscos()
+  + Coleccion(int capacidadInicial = 4)
+  + ~Coleccion()
+  + bool agregarDisco(const Disco& disco)
+  + Disco* buscarDiscoPorId(int id)
+  + const Disco* buscarDiscoPorId(int id) const
+  + Disco* buscarDiscoPorTitulo(const char* titulo)
+  + Cancion* buscarCancionEnDisco(int idDisco, int numeroPista)
+  + int getCantidadDiscos() const
+  + const Disco* getDiscoEn(int indice) const
+}
+
+class Repositorio {
+  - sqlite3* db
+  - bool inicializarEsquema()
+  + Repositorio(const char* rutaDb)
+  + ~Repositorio()
+  + bool cargarColeccion(Coleccion& coleccion)
+  + bool guardarDisco(const Disco& disco, int& nuevoIdSalida)
+  + bool guardarCancion(int discoId, const Cancion& cancion)
+}
+
+class Reproductor {
+  - const Disco* discoActual
+  - int indicePistaActual
+  - EstadoReproduccion estado
+  - ma_engine motorAudio
+  - ma_sound sonidoActual
+  - bool motorInicializado
+  - bool sonidoCargado
+  - void liberarSonidoActual()
+  - bool cargarPistaEnMotor(const Cancion* cancion)
+  + Reproductor()
+  + ~Reproductor()
+  + void cargarDisco(const Disco* disco)
+  + void reproducir()
+  + void pausar()
+  + void detener()
+  + bool siguientePista()
+  + bool pistaAnterior()
+  + const Disco* getDiscoActual() const
+  + const Cancion* getCancionActual() const
+  + EstadoReproduccion getEstado() const
+}
+
+Disco "1" *-- "0..*" Cancion : gestiona arreglo canciones* >
+Coleccion "1" *-- "0..*" Disco : gestiona arreglo discos* >
+Reproductor o--> "0..1" Disco : observa discoActual (no dueño) >
+Reproductor ..> Cancion : reproduce pista actual
+Reproductor --> EstadoReproduccion : usa
+Repositorio ..> Coleccion : puebla / lee
+Repositorio ..> Disco : persiste
+Repositorio ..> Cancion : persiste
+@enduml

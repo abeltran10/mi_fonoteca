@@ -1,0 +1,42 @@
+# Carpetas de compilacion y binarios generados
+build/
+bin/
+obj/
+out/
+
+# Archivos objeto, ejecutables y librerias compiladas
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# Archivos de depuracion y simbolos
+*.dSYM/
+*.pdb
+*.ilk
+*.exp
+
+# CMake (si decides usarlo mas adelante)
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile.cmake
+compile_commands.json
+
+# VS Code (mantenemos .vscode/tasks.json y .vscode/launch.json si los usas en equipo)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Archivos temporales del sistema y editores
+.DS_Store
+Thumbs.db
+*.swp
+*~
