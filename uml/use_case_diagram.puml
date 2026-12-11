@@ -1,0 +1,42 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Usuario" as Usuario
+actor "Base de Datos SQLite\n(fonoteca.db)" as BD
+actor "Sistema de Audio\n(miniaudio / altavoces)" as Audio
+
+rectangle "Fonoteca C++" {
+  usecase "Cargar colección desde BD" as UC_Cargar
+  usecase "Guardar disco o canción" as UC_Guardar
+  usecase "Buscar disco o canción" as UC_Buscar
+  usecase "Listar discos y pistas" as UC_Listar
+  usecase "Cargar disco en reproductor" as UC_CargarDisco
+  usecase "Reproducir pista" as UC_Reproducir
+  usecase "Pausar reproducción" as UC_Pausar
+  usecase "Detener reproducción" as UC_Detener
+  usecase "Cambiar a siguiente / anterior pista" as UC_CambiarPista
+
+  UC_Reproducir ..> UC_CargarDisco : <<include>>
+  UC_Pausar ..> UC_Reproducir : <<extend>>
+  UC_Detener ..> UC_Reproducir : <<extend>>
+  UC_CambiarPista ..> UC_Reproducir : <<extend>>
+}
+
+Usuario --> UC_Guardar
+Usuario --> UC_Buscar
+Usuario --> UC_Listar
+Usuario --> UC_CargarDisco
+Usuario --> UC_Reproducir
+Usuario --> UC_Pausar
+Usuario --> UC_Detener
+Usuario --> UC_CambiarPista
+
+UC_Cargar --> BD
+UC_Guardar --> BD
+
+UC_Reproducir --> Audio
+UC_Pausar --> Audio
+UC_Detener --> Audio
+UC_CambiarPista --> Audio
+@enduml
