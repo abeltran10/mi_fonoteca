@@ -25,7 +25,7 @@ void Disco::liberarCanciones() {
 
 Disco::Disco() : id(0), titulo(nullptr), artista(nullptr), canciones(nullptr), cantidadCanciones(0) {}
 
-Disco::Disco(const Disco& otro) : id(otro.id), cantidadCanciones(otro.cantidadCanciones) {
+Disco::Disco(const Disco& otro) : id(otro.id), titulo(nullptr), artista(nullptr), canciones(nullptr), cantidadCanciones(0) {
     copiarCadena(titulo, otro.titulo);
     copiarCadena(artista, otro.artista);
     setCanciones(otro.getCanciones(), otro.cantidadCanciones);
@@ -40,12 +40,12 @@ Disco& Disco::operator=(const Disco& otro) {
     copiarCadena(titulo, otro.titulo);
     copiarCadena(artista, otro.artista);
     setCanciones(otro.getCanciones(), otro.cantidadCanciones);
-    cantidadCanciones = otro.cantidadCanciones;
 
     return *this;
 }
 
 Disco::~Disco() {
+    id = 0;
     delete[] titulo;
     titulo = nullptr;
     delete[] artista;

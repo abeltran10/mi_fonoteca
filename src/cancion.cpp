@@ -38,6 +38,7 @@ Cancion& Cancion::operator=(const Cancion& otra) {
 }
 
 Cancion::~Cancion() {
+    id = 0;
     delete[] titulo;
     titulo = nullptr;
     delete[] rutaMp3;    
