@@ -12,7 +12,7 @@ class Cancion {
         ~Cancion();
         int getId() const;
         const char* getTitulo() const;
-        const char* getrutaMp3() const;
+        const char* getRutaMp3() const;
 };
 
 
