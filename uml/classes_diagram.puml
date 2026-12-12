@@ -67,15 +67,15 @@ class Reproductor {
   - rutaActual : char*
   - copiarCadena(destino : char*&, origen : const char*) : void
   - liberarSonidoActual() : void
-  - reproducirPistaDisco(cancion : const Cancion*, indiceActual : int, totalCanciones : int) : bool
+  - reproducirPistaDisco(cancion : const Cancion&, indiceActual : int, totalCanciones : int) : bool
   + Reproductor()
   + Reproductor(const Reproductor&) <<delete>>
   + operator=(const Reproductor&) <<delete>>
   + ~Reproductor()
   + inicializar() : bool
   + apagar() : void
-  + reproducirCancion(cancion : const Cancion*) : bool
-  + reproducirDisco(disco : const Disco*, indiceInicio : int = 0) : bool
+  + reproducirCancion(cancion : const Cancion&) : bool
+  + reproducirDisco(disco : const Disco&, indiceInicio : int = 0) : bool
   + pausar() : void
   + reanudar() : void
   + detener() : void
