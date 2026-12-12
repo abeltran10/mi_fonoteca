@@ -1,42 +1,47 @@
-@startuml
+@startuml CasosDeUso_Fonoteca
 left to right direction
 skinparam packageStyle rectangle
 
 actor "Usuario" as Usuario
-actor "Base de Datos SQLite\n(fonoteca.db)" as BD
-actor "Sistema de Audio\n(miniaudio / altavoces)" as Audio
+actor "Base de Datos\n(SQLite)" as SQLite <<Sistema>>
+actor "Sistema de Audio\n(miniaudio)" as Audio <<Sistema>>
 
 rectangle "Fonoteca C++" {
-  usecase "Cargar colección desde BD" as UC_Cargar
-  usecase "Guardar disco o canción" as UC_Guardar
-  usecase "Buscar disco o canción" as UC_Buscar
-  usecase "Listar discos y pistas" as UC_Listar
-  usecase "Cargar disco en reproductor" as UC_CargarDisco
-  usecase "Reproducir pista" as UC_Reproducir
-  usecase "Pausar reproducción" as UC_Pausar
-  usecase "Detener reproducción" as UC_Detener
-  usecase "Cambiar a siguiente / anterior pista" as UC_CambiarPista
-
-  UC_Reproducir ..> UC_CargarDisco : <<include>>
-  UC_Pausar ..> UC_Reproducir : <<extend>>
-  UC_Detener ..> UC_Reproducir : <<extend>>
-  UC_CambiarPista ..> UC_Reproducir : <<extend>>
+  usecase "UC-01: Cargar colección\ndesde base de datos" as UC1
+  usecase "UC-02: Listar colección\nde discos" as UC2
+  usecase "UC-03: Seleccionar disco\npor ID" as UC3
+  usecase "UC-04: Listar canciones\ndel disco" as UC4
+  usecase "UC-05: Reproducir canción\nindividual por ID" as UC5
+  usecase "UC-06: Reproducir disco\ncompleto ('todo')" as UC6
+  usecase "UC-07: Controlar reproducción\n(Pausar / Reanudar)" as UC7
+  usecase "UC-08: Saltar a siguiente\ncanción ('n')" as UC8
+  usecase "UC-09: Detener reproducción\n('s' / 'q')" as UC9
+  usecase "UC-10: Navegar / Volver\nal menú anterior ('q')" as UC10
+  usecase "UC-11: Salir de la\naplicación" as UC11
 }
 
-Usuario --> UC_Guardar
-Usuario --> UC_Buscar
-Usuario --> UC_Listar
-Usuario --> UC_CargarDisco
-Usuario --> UC_Reproducir
-Usuario --> UC_Pausar
-Usuario --> UC_Detener
-Usuario --> UC_CambiarPista
+' Relaciones principales del Usuario
+Usuario --> UC2
+Usuario --> UC3
+Usuario --> UC5
+Usuario --> UC6
+Usuario --> UC10
+Usuario --> UC11
 
-UC_Cargar --> BD
-UC_Guardar --> BD
+' Inclusiones y extensiones del flujo
+UC1 <.. UC2 : <<include>>\n(al iniciar app)
+UC3 ..> UC4 : <<include>>
+UC5 ..> UC7 : <<extend>>
+UC5 ..> UC9 : <<extend>>
+UC6 ..> UC7 : <<extend>>
+UC6 ..> UC8 : <<extend>>
+UC6 ..> UC9 : <<extend>>
 
-UC_Reproducir --> Audio
-UC_Pausar --> Audio
-UC_Detener --> Audio
-UC_CambiarPista --> Audio
+' Interacción con sistemas externos
+UC1 --> SQLite : consulta discos\ny canciones
+UC5 --> Audio : reproduce MP3
+UC6 --> Audio : reproduce pistas\ndel disco
+UC7 --> Audio : pausa / reanuda
+UC9 --> Audio : detiene sonido
+
 @enduml

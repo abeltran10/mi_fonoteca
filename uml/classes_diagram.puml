@@ -1,101 +1,112 @@
-@startuml
+@startuml Fonoteca
 skinparam classAttributeIconSize 0
-
-enum EstadoReproduccion {
-  DETENIDO
-  REPRODUCIENDO
-  PAUSADO
-}
+left to right direction
 
 class Cancion {
-  - int id
-  - int numeroPista
-  - char titulo[120]
-  - int duracionSeg
-  - char rutaArchivo[260]
+  - id : int
+  - titulo : char*
+  - rutaMp3 : char*
+  - copiarCadena(destino : char*&, origen : const char*) : void
   + Cancion()
-  + int getId() const
-  + int getNumeroPista() const
-  + const char* getTitulo() const
-  + int getDuracionSeg() const
-  + const char* getRutaArchivo() const
+  + Cancion(otra : const Cancion&)
+  + operator=(otra : const Cancion&) : Cancion&
+  + ~Cancion()
+  + getId() : int
+  + getTitulo() : const char*
+  + getRutaMp3() : const char*
+  + setId(id : int) : void
+  + setTitulo(titulo : const char*) : void
+  + setRutaMp3(rutaMp3 : const char*) : void
 }
 
 class Disco {
-  - int id
-  - char titulo[120]
-  - char artista[120]
-  - int anio
-  - Cancion* canciones
-  - int cantidadCanciones
-  - int capacidadCanciones
-  - void redimensionarCanciones()
+  - id : int
+  - titulo : char*
+  - artista : char*
+  - canciones : Cancion*
+  - cantidadCanciones : int
+  - copiarCadena(destino : char*&, origen : const char*) : void
+  - liberarCanciones() : void
   + Disco()
+  + Disco(otro : const Disco&)
+  + operator=(otro : const Disco&) : Disco&
   + ~Disco()
-  + bool agregarCancion(const Cancion& cancion)
-  + int getId() const
-  + const char* getTitulo() const
-  + const char* getArtista() const
-  + int getAnio() const
-  + int getCantidadCanciones() const
-  + const Cancion* getCancionEn(int indice) const
+  + getId() : int
+  + getTitulo() : const char*
+  + getArtista() : const char*
+  + getCanciones() : const Cancion*
+  + getCantidadCanciones() : int
+  + setId(id : int) : void
+  + setTitulo(titulo : const char*) : void
+  + setArtista(artista : const char*) : void
+  + setCanciones(canciones : const Cancion*, cantidad : int) : void
+  + setCantidadCanciones(cantidadCanciones : int) : void
+  + agregarCancion(cancion : const Cancion&) : void
 }
 
 class Coleccion {
-  - Disco* discos
-  - int cantidadDiscos
-  - int capacidadDiscos
-  - void redimensionarDiscos()
-  + Coleccion(int capacidadInicial = 4)
+  - discos : Disco*
+  - cantidadDiscos : int
+  - liberarDiscos() : void
+  + Coleccion()
+  + Coleccion(coleccion : const Coleccion&)
+  + operator=(coleccion : const Coleccion&) : Coleccion&
   + ~Coleccion()
-  + bool agregarDisco(const Disco& disco)
-  + Disco* buscarDiscoPorId(int id)
-  + const Disco* buscarDiscoPorId(int id) const
-  + Disco* buscarDiscoPorTitulo(const char* titulo)
-  + Cancion* buscarCancionEnDisco(int idDisco, int numeroPista)
-  + int getCantidadDiscos() const
-  + const Disco* getDiscoEn(int indice) const
-}
-
-class Repositorio {
-  - sqlite3* db
-  - bool inicializarEsquema()
-  + Repositorio(const char* rutaDb)
-  + ~Repositorio()
-  + bool cargarColeccion(Coleccion& coleccion)
-  + bool guardarDisco(const Disco& disco, int& nuevoIdSalida)
-  + bool guardarCancion(int discoId, const Cancion& cancion)
+  + getDiscos() : const Disco*
+  + getCantidadDiscos() : int
+  + setDiscos(discos : const Disco*, cantidad : int) : void
+  + setCantidadDiscos(cantidadDiscos : int) : void
+  + agregarDisco(disco : const Disco&) : void
 }
 
 class Reproductor {
-  - const Disco* discoActual
-  - int indicePistaActual
-  - EstadoReproduccion estado
-  - ma_engine motorAudio
-  - ma_sound sonidoActual
-  - bool motorInicializado
-  - bool sonidoCargado
-  - void liberarSonidoActual()
-  - bool cargarPistaEnMotor(const Cancion* cancion)
+  - motor : ma_engine*
+  - sonidoActual : ma_sound*
+  - inicializado : bool
+  - enPausa : bool
+  - rutaActual : char*
+  - copiarCadena(destino : char*&, origen : const char*) : void
+  - liberarSonidoActual() : void
+  - reproducirPistaDisco(cancion : const Cancion*, indiceActual : int, totalCanciones : int) : bool
   + Reproductor()
+  + Reproductor(const Reproductor&) <<delete>>
+  + operator=(const Reproductor&) <<delete>>
   + ~Reproductor()
-  + void cargarDisco(const Disco* disco)
-  + void reproducir()
-  + void pausar()
-  + void detener()
-  + bool siguientePista()
-  + bool pistaAnterior()
-  + const Disco* getDiscoActual() const
-  + const Cancion* getCancionActual() const
-  + EstadoReproduccion getEstado() const
+  + inicializar() : bool
+  + apagar() : void
+  + reproducirCancion(cancion : const Cancion*) : bool
+  + reproducirDisco(disco : const Disco*, indiceInicio : int = 0) : bool
+  + pausar() : void
+  + reanudar() : void
+  + detener() : void
+  + estaReproduciendo() : bool
+  + estaEnPausa() : bool
+  + getRutaActual() : const char*
 }
 
-Disco "1" *-- "0..*" Cancion : gestiona arreglo canciones* >
-Coleccion "1" *-- "0..*" Disco : gestiona arreglo discos* >
-Reproductor o--> "0..1" Disco : observa discoActual (no dueño) >
-Reproductor ..> Cancion : reproduce pista actual
-Reproductor --> EstadoReproduccion : usa
-Repositorio ..> Coleccion : puebla / lee
-Repositorio ..> Disco : persiste
-Repositorio ..> Cancion : persiste
+class Repositorio {
+  - rutaDb : char*
+  - db : sqlite3*
+  - copiarCadena(destino : char*&, origen : const char*) : void
+  - abrirConexion() : bool
+  - cerrarConexion() : void
+  - crearTablas() : bool
+  - cargarCancionesDeDisco(discoId : int, discoDestino : Disco&) : bool
+  + Repositorio(rutaDb : const char*)
+  + Repositorio(otro : const Repositorio&)
+  + operator=(otro : const Repositorio&) : Repositorio&
+  + ~Repositorio()
+  + getRutaDb() : const char*
+  + setRutaDb(rutaDb : const char*) : void
+  + inicializar() : bool
+  + cargarColeccion(coleccionDestino : Coleccion&) : bool
+}
+
+Coleccion "1" *-- "0..*" Disco : contiene >
+Disco "1" *-- "0..*" Cancion : contiene >
+Repositorio ..> Coleccion : carga >
+Repositorio ..> Disco : puebla >
+Reproductor ..> Disco : reproduce >
+Reproductor ..> Cancion : reproduce >
+
 @enduml
