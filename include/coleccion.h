@@ -22,6 +22,8 @@ class Coleccion {
         void setDiscos(const Disco* discos, int cantidad);
         void setCantidadDiscos(int cantidadDiscos);
         void agregarDisco(const Disco& disco);
+
+        const Disco *buscarDiscoPorId(int id) const;
 };
 
 #endif

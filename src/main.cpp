@@ -49,33 +49,6 @@ void limpiarEntrada() {
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
 
-const Disco* buscarDiscoPorId(const Coleccion& coleccion, int idBuscado) {
-    const Disco* discos = coleccion.getDiscos();
-    int total = coleccion.getCantidadDiscos();
-    if (discos == nullptr || total <= 0) {
-        return nullptr;
-    }
-    for (int i = 0; i < total; ++i) {
-        if (discos[i].getId() == idBuscado) {
-            return &discos[i];
-        }
-    }
-    return nullptr;
-}
-
-const Cancion* buscarCancionPorId(const Disco& disco, int idBuscado) {
-    const Cancion* canciones = disco.getCanciones();
-    int total = disco.getCantidadCanciones();
-    if (canciones == nullptr || total <= 0) {
-        return nullptr;
-    }
-    for (int i = 0; i < total; ++i) {
-        if (canciones[i].getId() == idBuscado) {
-            return &canciones[i];
-        }
-    }
-    return nullptr;
-}
 
 void mostrarCancionesDisco(const Disco& disco) {
     std::cout << "\n--- Disco [" << disco.getId() << "]: "
@@ -179,7 +152,7 @@ void menuDisco(const Disco& disco, Reproductor& reproductor) {
         }
 
         int idCancion = std::stoi(entrada);
-        const Cancion* cancion = buscarCancionPorId(disco, idCancion);
+        const Cancion* cancion = disco.buscarCancionPorId(idCancion);
         if (cancion == nullptr) {
             std::cout << "No se encontró ninguna canción con ID " << idCancion << ".\n";
             continue;
@@ -220,7 +193,7 @@ void listarYSeleccionarDisco(const Coleccion& coleccion, Reproductor& reproducto
         }
 
         int idDisco = std::stoi(entrada);
-        const Disco* disco = buscarDiscoPorId(coleccion, idDisco);
+        const Disco* disco = coleccion.buscarDiscoPorId(idDisco);
         if (disco == nullptr) {
             std::cout << "No existe un disco con ID " << idDisco << ".\n";
             continue;
