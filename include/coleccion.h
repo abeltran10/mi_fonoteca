@@ -23,7 +23,7 @@ class Coleccion {
         void setCantidadDiscos(int cantidadDiscos);
         void agregarDisco(const Disco& disco);
 
-        const Disco *buscarDiscoPorId(int id) const;
+        const Disco* buscarDiscoPorId(int idDisco) const;
 };
 
 #endif
