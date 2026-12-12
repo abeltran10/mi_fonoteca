@@ -126,10 +126,12 @@ int esperarMientrasSuena(Reproductor& reproductor) {
 }
 
 void controlarReproduccionCancion(const Cancion& cancion, Reproductor& reproductor) {
+     std::cout << "Controles: [p] Pausar/Reanudar | [s/q] Parar\n" << std::flush;
+    
     if (!reproductor.reproducirCancion(&cancion)) {
         return;
     }
-    std::cout << "Controles: [p] Pausar/Reanudar | [n] Siguiente | [s/q] Parar\n" << std::flush;
+   
     esperarMientrasSuena(reproductor);
 }
 
