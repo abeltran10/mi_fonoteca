@@ -33,7 +33,7 @@ class Disco {
         void setCantidadCanciones(int cantidadCanciones);
         void agregarCancion(const Cancion& cancion);
 
-        const Cancion* buscarCancionPorId(int id) const;
+        const Cancion* buscarCancionPorId(int idCancion) const;
 };
 
 

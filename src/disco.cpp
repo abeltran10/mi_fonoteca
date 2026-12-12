@@ -122,14 +122,14 @@ void Disco::agregarCancion(const Cancion& nuevaCancion) {
     cantidadCanciones = nuevaCantidad;
 }
 
-const Cancion* Disco::buscarCancionPorId(int id) const {
+const Cancion* Disco::buscarCancionPorId(int idCancion) const {
     const Cancion* canciones = this->canciones;
     int total = this->cantidadCanciones;
     if (canciones == nullptr || total <= 0) {
         return nullptr;
     }
     for (int i = 0; i < total; ++i) {
-        if (canciones[i].getId() == id) {
+        if (canciones[i].getId() == idCancion) {
             return &canciones[i];
         }
     }
