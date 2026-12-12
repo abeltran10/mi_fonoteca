@@ -69,3 +69,17 @@ void Coleccion::agregarDisco(const Disco& disco) {
     discos = nuevoArreglo;
     cantidadDiscos = nuevaCantidad;
 }
+
+const Disco* Coleccion::buscarDiscoPorId(int id) const {
+    const Disco* discos = this->discos;
+    int total = this->cantidadDiscos;
+    if (discos == nullptr || total <= 0) {
+        return nullptr;
+    }
+    for (int i = 0; i < total; ++i) {
+        if (discos[i].getId() == id) {
+            return &discos[i];
+        }
+    }
+    return nullptr;
+}
