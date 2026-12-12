@@ -4,18 +4,15 @@
 #include "repositorio.h"
 #include "reproductor.h"
 
+#include <sys/select.h>
 #include <termios.h>
 #include <unistd.h>
+
 #include <iostream>
 #include <limits>
 #include <string>
 
 namespace {
-
-void limpiarEntrada() {
-    std::cin.clear();
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-}
 
 char leerTeclaSinBloqueo() {
     struct termios viejo{};
@@ -45,6 +42,11 @@ char leerTeclaSinBloqueo() {
 
     tcsetattr(STDIN_FILENO, TCSANOW, &viejo);
     return tecla;
+}
+
+void limpiarEntrada() {
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
 
 const Disco* buscarDiscoPorId(const Coleccion& coleccion, int idBuscado) {
@@ -97,13 +99,69 @@ void mostrarCancionesDisco(const Disco& disco) {
     }
 }
 
+// Devuelve: 0 = terminó normal, 1 = siguiente ('n'), -1 = parar ('s' o 'q')
+int esperarMientrasSuena(Reproductor& reproductor) {
+    while (reproductor.estaReproduciendo() || reproductor.estaEnPausa()) {
+        char tecla = leerTeclaSinBloqueo();
+        if (tecla == 's' || tecla == 'S' || tecla == 'q' || tecla == 'Q') {
+            reproductor.detener();
+            std::cout << "Reproducción detenida.\n";
+            return -1;
+        }
+        if (tecla == 'n' || tecla == 'N') {
+            reproductor.detener();
+            return 1;
+        }
+        if (tecla == 'p' || tecla == 'P') {
+            if (reproductor.estaEnPausa()) {
+                reproductor.reanudar();
+                std::cout << "Reanudado.\n" << std::flush;
+            } else {
+                reproductor.pausar();
+                std::cout << "Pausado.\n" << std::flush;
+            }
+        }
+    }
+    return 0;
+}
+
+void controlarReproduccionCancion(const Cancion& cancion, Reproductor& reproductor) {
+     std::cout << "Controles: [p] Pausar/Reanudar | [s/q] Parar\n" << std::flush;
+    
+    if (!reproductor.reproducirCancion(&cancion)) {
+        return;
+    }
+   
+    esperarMientrasSuena(reproductor);
+}
+
+void controlarReproduccionDisco(const Disco& disco, Reproductor& reproductor, int indiceInicio = 0) {
+    const Cancion* pistas = disco.getCanciones();
+    int total = disco.getCantidadCanciones();
+    if (pistas == nullptr || total <= 0 || indiceInicio < 0 || indiceInicio >= total) {
+        return;
+    }
+
+    std::cout << "Controles: [p] Pausar/Reanudar | [n] Siguiente | [s/q] Parar\n" << std::flush;
+
+    for (int i = indiceInicio; i < total; ++i) {
+        if (!reproductor.reproducirDisco(&disco, i)) {
+            continue;
+        }
+
+        int estado = esperarMientrasSuena(reproductor);
+        if (estado == -1) {
+            break;
+        }
+    }
+}
+
 void menuDisco(const Disco& disco, Reproductor& reproductor) {
     while (true) {
         mostrarCancionesDisco(disco);
         std::cout << "\nOpciones:\n"
                   << "  - ID de canción para reproducirla\n"
-                  << "  - 'todo' para reproducir el disco\n"
-                  << "  - 'p' pausar | 'r' reanudar | 's' parar\n"
+                  << "  - 'todo' o 't' para reproducir el disco\n"
                   << "  - 'q' volver a la colección\n> ";
 
         std::string entrada;
@@ -115,24 +173,8 @@ void menuDisco(const Disco& disco, Reproductor& reproductor) {
         if (entrada == "q" || entrada == "Q") {
             reproductor.detener();
             return;
-        }
-        if (entrada == "s" || entrada == "S") {
-            reproductor.detener();
-            std::cout << "Reproducción detenida.\n";
-            continue;
-        }
-        if (entrada == "p" || entrada == "P") {
-            reproductor.pausar();
-            std::cout << "En pausa.\n";
-            continue;
-        }
-        if (entrada == "r" || entrada == "R") {
-            reproductor.reanudar();
-            std::cout << "Reanudando.\n";
-            continue;
-        }
-        if (entrada == "todo" || entrada == "TODO") {
-            reproductor.reproducirDisco(&disco, 0);
+        } else if (entrada == "todo" || entrada == "TODO" || entrada == "t" || entrada == "T") {
+            controlarReproduccionDisco(disco, reproductor, 0);
             continue;
         }
 
@@ -143,31 +185,7 @@ void menuDisco(const Disco& disco, Reproductor& reproductor) {
             continue;
         }
 
-        std::cout << "Controles: [p] Pausar/Reanudar | [s/q] Parar y volver al menú\n" << std::flush;
-
-        std::cout << "Reproduciendo: "
-                  << (cancion->getTitulo() ? cancion->getTitulo() : "Sin título") << "\n";
-        if (!reproductor.reproducirCancion(cancion)) {
-            continue;
-        }
-
-        while (reproductor.estaReproduciendo() || reproductor.estaEnPausa()) {
-            char tecla = leerTeclaSinBloqueo();
-            if (tecla == 's' || tecla == 'S' || tecla == 'q' || tecla == 'Q') {
-                reproductor.detener();
-                std::cout << "\nReproducción detenida.\n";
-                break;
-            }
-            if (tecla == 'p' || tecla == 'P') {
-                if (reproductor.estaEnPausa()) {
-                    reproductor.reanudar();
-                    std::cout << "\nReanudado.\n" << std::flush;
-                } else {
-                    reproductor.pausar();
-                    std::cout << "\nPausado.\n" << std::flush;
-                }
-            }
-        }
+        controlarReproduccionCancion(*cancion, reproductor);
     }
 }
 
@@ -215,8 +233,18 @@ void listarYSeleccionarDisco(const Coleccion& coleccion, Reproductor& reproducto
 } // namespace
 
 int main() {
-    const char* rutaDb = "/home/abeltran/.mi_fonoteca/fonoteca.db";
+    const char* homeEnv = std::getenv("HOME");
+    std::string rutaDbStr;
+
+    if (homeEnv != nullptr && homeEnv[0] != '\0') {
+        rutaDbStr = std::string(homeEnv) + "/.mi_fonoteca/fonoteca.db";
+    } else {
+        rutaDbStr = "fonoteca.db";
+    }
+
+    const char* rutaDb = rutaDbStr.c_str();
     Repositorio repo(rutaDb);
+    
     Coleccion coleccion;
 
     if (!repo.cargarColeccion(coleccion)) {
@@ -242,9 +270,7 @@ int main() {
 
         if (opcion == "2" || opcion == "q" || opcion == "Q") {
             break;
-        }
-
-        if (opcion == "1") {
+        } else if (opcion == "1") {
             listarYSeleccionarDisco(coleccion, reproductor);
         } else {
             std::cout << "Opción no válida.\n";
