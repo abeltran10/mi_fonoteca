@@ -15,7 +15,7 @@ private:
 
     void copiarCadena(char*& destino, const char* origen);
     void liberarSonidoActual();
-    bool reproducirPistaDisco(const Cancion* cancion, int indiceActual, int totalCanciones);
+    bool reproducirPistaDisco(const Cancion& cancion, int indiceActual, int totalCanciones);
 
 public:
     Reproductor();
@@ -26,8 +26,8 @@ public:
     bool inicializar();
     void apagar();
 
-    bool reproducirCancion(const Cancion* cancion);
-    bool reproducirDisco(const Disco* disco, int indiceInicio = 0);
+    bool reproducirCancion(const Cancion& cancion);
+    bool reproducirDisco(const Disco& disco, int indiceInicio = 0);
     void pausar();
     void reanudar();
     void detener();

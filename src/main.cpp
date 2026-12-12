@@ -128,7 +128,7 @@ int esperarMientrasSuena(Reproductor& reproductor) {
 void controlarReproduccionCancion(const Cancion& cancion, Reproductor& reproductor) {
      std::cout << "Controles: [p] Pausar/Reanudar | [s/q] Parar\n" << std::flush;
     
-    if (!reproductor.reproducirCancion(&cancion)) {
+    if (!reproductor.reproducirCancion(cancion)) {
         return;
     }
    
@@ -145,7 +145,7 @@ void controlarReproduccionDisco(const Disco& disco, Reproductor& reproductor, in
     std::cout << "Controles: [p] Pausar/Reanudar | [n] Siguiente | [s/q] Parar\n" << std::flush;
 
     for (int i = indiceInicio; i < total; ++i) {
-        if (!reproductor.reproducirDisco(&disco, i)) {
+        if (!reproductor.reproducirDisco(disco, i)) {
             continue;
         }
 

@@ -70,8 +70,8 @@ void Reproductor::apagar() {
     inicializado = false;
 }
 
-bool Reproductor::reproducirPistaDisco(const Cancion* cancion, int indiceActual, int totalCanciones) {
-    if (cancion == nullptr || cancion->getRutaMp3() == nullptr || cancion->getRutaMp3()[0] == '\0') {
+bool Reproductor::reproducirPistaDisco(const Cancion& cancion, int indiceActual, int totalCanciones) {
+    if (cancion.getRutaMp3() == nullptr || cancion.getRutaMp3()[0] == '\0') {
         std::cerr << "Error: canción o ruta MP3 no válida.\n";
         return false;
     }
@@ -83,9 +83,9 @@ bool Reproductor::reproducirPistaDisco(const Cancion* cancion, int indiceActual,
     liberarSonidoActual();
 
     sonidoActual = new ma_sound;
-    ma_result res = ma_sound_init_from_file(motor, cancion->getRutaMp3(), 0, nullptr, nullptr, sonidoActual);
+    ma_result res = ma_sound_init_from_file(motor, cancion.getRutaMp3(), 0, nullptr, nullptr, sonidoActual);
     if (res != MA_SUCCESS) {
-        std::cerr << "Error al cargar el archivo MP3: " << cancion->getRutaMp3() << "\n";
+        std::cerr << "Error al cargar el archivo MP3: " << cancion.getRutaMp3() << "\n";
         delete sonidoActual;
         sonidoActual = nullptr;
         return false;
@@ -98,18 +98,18 @@ bool Reproductor::reproducirPistaDisco(const Cancion* cancion, int indiceActual,
         return false;
     }
 
-    copiarCadena(rutaActual, cancion->getRutaMp3());
+    copiarCadena(rutaActual, cancion.getRutaMp3());
     enPausa = false;
 
     std::cout << "Reproduciendo [" << (indiceActual + 1) << "/" << totalCanciones << "]: "
-              << (cancion->getTitulo() ? cancion->getTitulo() : "Sin título")
+              << (cancion.getTitulo() ? cancion.getTitulo() : "Sin título")
               << "\n" << std::flush;
 
     return true;
 }
 
-bool Reproductor::reproducirCancion(const Cancion* cancion) {
-    if (cancion == nullptr || cancion->getRutaMp3() == nullptr || cancion->getRutaMp3()[0] == '\0') {
+bool Reproductor::reproducirCancion(const Cancion& cancion) {
+    if (cancion.getRutaMp3() == nullptr || cancion.getRutaMp3()[0] == '\0') {
         std::cerr << "Error: canción o ruta MP3 no válida.\n";
         return false;
     }
@@ -121,9 +121,9 @@ bool Reproductor::reproducirCancion(const Cancion* cancion) {
     liberarSonidoActual();
 
     sonidoActual = new ma_sound;
-    ma_result res = ma_sound_init_from_file(motor, cancion->getRutaMp3(), 0, nullptr, nullptr, sonidoActual);
+    ma_result res = ma_sound_init_from_file(motor, cancion.getRutaMp3(), 0, nullptr, nullptr, sonidoActual);
     if (res != MA_SUCCESS) {
-        std::cerr << "Error al cargar el archivo MP3: " << cancion->getRutaMp3() << "\n";
+        std::cerr << "Error al cargar el archivo MP3: " << cancion.getRutaMp3() << "\n";
         delete sonidoActual;
         sonidoActual = nullptr;
         return false;
@@ -136,23 +136,23 @@ bool Reproductor::reproducirCancion(const Cancion* cancion) {
         return false;
     }
 
-    copiarCadena(rutaActual, cancion->getRutaMp3());
+    copiarCadena(rutaActual, cancion.getRutaMp3());
     enPausa = false;
 
     std::cout << "Reproduciendo: "
-              << (cancion->getTitulo() ? cancion->getTitulo() : "Sin título")
+              << (cancion.getTitulo() ? cancion.getTitulo() : "Sin título")
               << "\n" << std::flush;
 
     return true;
 }
 
-bool Reproductor::reproducirDisco(const Disco* disco, int indiceInicio) {
-    if (disco == nullptr || disco->getCanciones() == nullptr || disco->getCantidadCanciones() <= 0) {
+bool Reproductor::reproducirDisco(const Disco& disco, int indiceInicio) {
+    if (disco.getCanciones() == nullptr || disco.getCantidadCanciones() <= 0) {
         std::cerr << "Error: el disco no tiene canciones.\n";
         return false;
     }
 
-    if (indiceInicio < 0 || indiceInicio >= disco->getCantidadCanciones()) {
+    if (indiceInicio < 0 || indiceInicio >= disco.getCantidadCanciones()) {
         std::cerr << "Error: índice de canción fuera de rango.\n";
         return false;
     }
@@ -161,10 +161,10 @@ bool Reproductor::reproducirDisco(const Disco* disco, int indiceInicio) {
         return false;
     }
 
-    const Cancion* pistas = disco->getCanciones();
-    int total = disco->getCantidadCanciones();
+    const Cancion* pistas = disco.getCanciones();
+    int total = disco.getCantidadCanciones();
 
-    return reproducirPistaDisco(&pistas[indiceInicio], indiceInicio, total);
+    return reproducirPistaDisco(pistas[indiceInicio], indiceInicio, total);
 }
 
 void Reproductor::pausar() {
