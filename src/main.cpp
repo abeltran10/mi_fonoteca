@@ -85,7 +85,7 @@ void mostrarCancionesDisco(const Disco& disco) {
 }
 
 // Devuelve: 0 = terminó normal, 1 = siguiente ('n'), -1 = parar ('s' o 'q')
-int esperarMientrasSuena(Reproductor& reproductor) {
+int esperarMientrasSuenaDisco(Reproductor& reproductor) {
     while (reproductor.estaReproduciendo() || reproductor.estaEnPausa()) {
         char tecla = leerTeclaSinBloqueo();
         if (tecla == 's' || tecla == 'S' || tecla == 'q' || tecla == 'Q') {
@@ -110,6 +110,28 @@ int esperarMientrasSuena(Reproductor& reproductor) {
     return 0;
 }
 
+// Devuelve: 0 = terminó normal, -1 = parar ('s' o 'q')
+int esperarMientrasSuenaCancion(Reproductor& reproductor) {
+    while (reproductor.estaReproduciendo() || reproductor.estaEnPausa()) {
+        char tecla = leerTeclaSinBloqueo();
+        if (tecla == 's' || tecla == 'S' || tecla == 'q' || tecla == 'Q') {
+            reproductor.detener();
+            std::cout << "Reproducción detenida.\n";
+            return -1;
+        }
+        if (tecla == 'p' || tecla == 'P') {
+            if (reproductor.estaEnPausa()) {
+                reproductor.reanudar();
+                std::cout << "Reanudado.\n" << std::flush;
+            } else {
+                reproductor.pausar();
+                std::cout << "Pausado.\n" << std::flush;
+            }
+        }
+    }
+    return 0;
+}
+
 void controlarReproduccionCancion(const Cancion& cancion, Reproductor& reproductor) {
     std::cout << "Controles: [p] Pausar/Reanudar | [s/q] Parar\n" << std::flush;
 
@@ -117,7 +139,7 @@ void controlarReproduccionCancion(const Cancion& cancion, Reproductor& reproduct
         return;
     }
 
-    esperarMientrasSuena(reproductor);
+    esperarMientrasSuenaCancion(reproductor);
 }
 
 void controlarReproduccionDisco(const Disco& disco, Reproductor& reproductor, int indiceInicio = 0) {
@@ -134,7 +156,7 @@ void controlarReproduccionDisco(const Disco& disco, Reproductor& reproductor, in
             continue;
         }
 
-        int estado = esperarMientrasSuena(reproductor);
+        int estado = esperarMientrasSuenaDisco(reproductor);
         if (estado == -1) {
             break;
         }
