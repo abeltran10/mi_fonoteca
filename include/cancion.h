@@ -1,13 +1,13 @@
 #ifndef CANCION_H
 #define CANCION_H
 
+#include <string>
+
 class Cancion {
     private:
         int id;
-        char* titulo;
-        char* rutaMp3;
-
-        void copiarCadena(char*& destino, const char* origen);
+        std::string titulo;
+        std::string rutaMp3;
 
     public:
         Cancion();
@@ -16,12 +16,12 @@ class Cancion {
         ~Cancion();
 
         int getId() const;
-        const char* getTitulo() const;
-        const char* getRutaMp3() const;
+        const std::string& getTitulo() const;
+        const std::string& getRutaMp3() const;
 
         void setId(int id);
-        void setTitulo(const char* titulo);
-        void setRutaMp3(const char* rutaMp3);
+        void setTitulo(const std::string& titulo);
+        void setRutaMp3(const std::string& rutaMp3);
 };
 
 

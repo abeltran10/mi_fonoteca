@@ -1,28 +1,12 @@
 #include "repositorio.h"
-#include <cstring>
 #include <iostream>
 
-void Repositorio::copiarCadena(char*& destino, const char* origen) {
-    delete[] destino;
-    destino = nullptr;
-
-    if (origen == nullptr) {
-        return;
-    }
-
-    std::size_t len = std::strlen(origen);
-    destino = new char[len + 1];
-    std::memcpy(destino, origen, len + 1);
-}
-
-Repositorio::Repositorio(const char* rutaDb)
-    : rutaDb(nullptr), db(nullptr) {
-    copiarCadena(this->rutaDb, rutaDb);
+Repositorio::Repositorio(const std::string& rutaDb)
+    : rutaDb(rutaDb), db(nullptr) {
 }
 
 Repositorio::Repositorio(const Repositorio& otro)
-    : rutaDb(nullptr), db(nullptr) {
-    copiarCadena(this->rutaDb, otro.rutaDb);
+    : rutaDb(otro.rutaDb), db(nullptr) {
 }
 
 Repositorio& Repositorio::operator=(const Repositorio& otro) {
@@ -31,23 +15,21 @@ Repositorio& Repositorio::operator=(const Repositorio& otro) {
     }
 
     cerrarConexion();
-    copiarCadena(this->rutaDb, otro.rutaDb);
+    rutaDb = otro.rutaDb;
     return *this;
 }
 
 Repositorio::~Repositorio() {
     cerrarConexion();
-    delete[] rutaDb;
-    rutaDb = nullptr;
 }
 
-const char* Repositorio::getRutaDb() const {
+const std::string& Repositorio::getRutaDb() const {
     return rutaDb;
 }
 
-void Repositorio::setRutaDb(const char* rutaDb) {
+void Repositorio::setRutaDb(const std::string& rutaDb) {
     cerrarConexion();
-    copiarCadena(this->rutaDb, rutaDb);
+    this->rutaDb = rutaDb;
 }
 
 bool Repositorio::abrirConexion() {
@@ -55,12 +37,12 @@ bool Repositorio::abrirConexion() {
         return true;
     }
 
-    if (rutaDb == nullptr || rutaDb[0] == '\0') {
+    if (rutaDb.empty()) {
         std::cerr << "Error: ruta de base de datos no válida.\n";
         return false;
     }
 
-    int rc = sqlite3_open(rutaDb, &db);
+    int rc = sqlite3_open(rutaDb.c_str(), &db);
     if (rc != SQLITE_OK) {
         std::cerr << "Error al abrir SQLite: "
                   << (db ? sqlite3_errmsg(db) : "sin memoria") << "\n";
@@ -128,8 +110,8 @@ bool Repositorio::cargarCancionesDeDisco(int discoId, Disco& discoDestino) {
         const unsigned char* rawTitulo = sqlite3_column_text(stmt, 1);
         const unsigned char* rawRuta = sqlite3_column_text(stmt, 2);
 
-        const char* tituloCancion = rawTitulo ? reinterpret_cast<const char*>(rawTitulo) : "";
-        const char* rutaCancion = rawRuta ? reinterpret_cast<const char*>(rawRuta) : "";
+        std::string tituloCancion = rawTitulo ? reinterpret_cast<const char*>(rawTitulo) : "";
+        std::string rutaCancion = rawRuta ? reinterpret_cast<const char*>(rawRuta) : "";
 
         Cancion cancion;
         cancion.setId(idCancion);
@@ -170,8 +152,8 @@ bool Repositorio::cargarColeccion(Coleccion& coleccionDestino) {
         const unsigned char* rawTitulo = sqlite3_column_text(stmt, 1);
         const unsigned char* rawArtista = sqlite3_column_text(stmt, 2);
 
-        const char* tituloDisco = rawTitulo ? reinterpret_cast<const char*>(rawTitulo) : "";
-        const char* artistaDisco = rawArtista ? reinterpret_cast<const char*>(rawArtista) : "";
+        std::string tituloDisco = rawTitulo ? reinterpret_cast<const char*>(rawTitulo) : "";
+        std::string artistaDisco = rawArtista ? reinterpret_cast<const char*>(rawArtista) : "";
 
         Disco disco;
         disco.setId(idDisco);

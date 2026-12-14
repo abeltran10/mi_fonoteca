@@ -3,26 +3,26 @@
 
 #include "coleccion.h"
 #include <sqlite3.h>
+#include <string>
 
 class Repositorio {
 private:
-    char* rutaDb;
+    std::string rutaDb;
     sqlite3* db;
 
-    void copiarCadena(char*& destino, const char* origen);
     bool abrirConexion();
     void cerrarConexion();
     bool crearTablas();
     bool cargarCancionesDeDisco(int discoId, Disco& discoDestino);
 
 public:
-    explicit Repositorio(const char* rutaDb);
+    explicit Repositorio(const std::string& rutaDb);
     Repositorio(const Repositorio& otro);
     Repositorio& operator=(const Repositorio& otro);
     ~Repositorio();
 
-    const char* getRutaDb() const;
-    void setRutaDb(const char* rutaDb);
+    const std::string& getRutaDb() const;
+    void setRutaDb(const std::string& rutaDb);
 
     bool inicializar();
     bool cargarColeccion(Coleccion& coleccionDestino);
