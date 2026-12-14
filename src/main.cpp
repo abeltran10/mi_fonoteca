@@ -8,6 +8,7 @@
 #include <termios.h>
 #include <unistd.h>
 
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -49,12 +50,22 @@ void limpiarEntrada() {
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
 
+std::string resolverRutaBaseDatos() {
+    const char* homeEnv = std::getenv("HOME");
+    if (homeEnv != nullptr && homeEnv[0] != '\0') {
+        return std::string(homeEnv) + "/.mi_fonoteca/fonoteca.db";
+    }
+    return "fonoteca.db";
+}
 
 void mostrarCancionesDisco(const Disco& disco) {
+    const std::string& tituloDisco = disco.getTitulo();
+    const std::string& artistaDisco = disco.getArtista();
+
     std::cout << "\n--- Disco [" << disco.getId() << "]: "
-              << (disco.getTitulo() ? disco.getTitulo() : "Sin título")
+              << (tituloDisco.empty() ? "Sin título" : tituloDisco)
               << " - "
-              << (disco.getArtista() ? disco.getArtista() : "Artista desconocido")
+              << (artistaDisco.empty() ? "Artista desconocido" : artistaDisco)
               << " ---\n";
 
     const Cancion* canciones = disco.getCanciones();
@@ -66,8 +77,9 @@ void mostrarCancionesDisco(const Disco& disco) {
     }
 
     for (int i = 0; i < total; ++i) {
+        const std::string& tituloCancion = canciones[i].getTitulo();
         std::cout << "  ID " << canciones[i].getId() << ": "
-                  << (canciones[i].getTitulo() ? canciones[i].getTitulo() : "Sin título")
+                  << (tituloCancion.empty() ? "Sin título" : tituloCancion)
                   << "\n";
     }
 }
@@ -99,12 +111,12 @@ int esperarMientrasSuena(Reproductor& reproductor) {
 }
 
 void controlarReproduccionCancion(const Cancion& cancion, Reproductor& reproductor) {
-     std::cout << "Controles: [p] Pausar/Reanudar | [s/q] Parar\n" << std::flush;
-    
+    std::cout << "Controles: [p] Pausar/Reanudar | [s/q] Parar\n" << std::flush;
+
     if (!reproductor.reproducirCancion(cancion)) {
         return;
     }
-   
+
     esperarMientrasSuena(reproductor);
 }
 
@@ -174,10 +186,12 @@ void listarYSeleccionarDisco(const Coleccion& coleccion, Reproductor& reproducto
         }
 
         for (int i = 0; i < total; ++i) {
+            const std::string& tituloDisco = discos[i].getTitulo();
+            const std::string& artistaDisco = discos[i].getArtista();
             std::cout << "  ID " << discos[i].getId() << ": "
-                      << (discos[i].getTitulo() ? discos[i].getTitulo() : "Sin título")
+                      << (tituloDisco.empty() ? "Sin título" : tituloDisco)
                       << " - "
-                      << (discos[i].getArtista() ? discos[i].getArtista() : "Artista desconocido")
+                      << (artistaDisco.empty() ? "Artista desconocido" : artistaDisco)
                       << "\n";
         }
 
@@ -206,18 +220,9 @@ void listarYSeleccionarDisco(const Coleccion& coleccion, Reproductor& reproducto
 } // namespace
 
 int main() {
-    const char* homeEnv = std::getenv("HOME");
-    std::string rutaDbStr;
-
-    if (homeEnv != nullptr && homeEnv[0] != '\0') {
-        rutaDbStr = std::string(homeEnv) + "/.mi_fonoteca/fonoteca.db";
-    } else {
-        rutaDbStr = "fonoteca.db";
-    }
-
-    const char* rutaDb = rutaDbStr.c_str();
+    std::string rutaDb = resolverRutaBaseDatos();
     Repositorio repo(rutaDb);
-    
+
     Coleccion coleccion;
 
     if (!repo.cargarColeccion(coleccion)) {

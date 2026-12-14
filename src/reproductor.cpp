@@ -1,28 +1,13 @@
 #define MINIAUDIO_IMPLEMENTATION
 #include "reproductor.h"
 
-#include <cstring>
 #include <iostream>
-
-void Reproductor::copiarCadena(char*& destino, const char* origen) {
-    delete[] destino;
-    destino = nullptr;
-
-    if (origen == nullptr) {
-        return;
-    }
-
-    std::size_t len = std::strlen(origen);
-    destino = new char[len + 1];
-    std::memcpy(destino, origen, len + 1);
-}
 
 Reproductor::Reproductor()
     : motor(nullptr),
       sonidoActual(nullptr),
       inicializado(false),
-      enPausa(false),
-      rutaActual(nullptr) {
+      enPausa(false) {
 }
 
 Reproductor::~Reproductor() {
@@ -36,8 +21,7 @@ void Reproductor::liberarSonidoActual() {
         sonidoActual = nullptr;
     }
     enPausa = false;
-    delete[] rutaActual;
-    rutaActual = nullptr;
+    rutaActual.clear();
 }
 
 bool Reproductor::inicializar() {
@@ -71,7 +55,8 @@ void Reproductor::apagar() {
 }
 
 bool Reproductor::reproducirPistaDisco(const Cancion& cancion, int indiceActual, int totalCanciones) {
-    if (cancion.getRutaMp3() == nullptr || cancion.getRutaMp3()[0] == '\0') {
+    const std::string& ruta = cancion.getRutaMp3();
+    if (ruta.empty()) {
         std::cerr << "Error: canción o ruta MP3 no válida.\n";
         return false;
     }
@@ -83,9 +68,9 @@ bool Reproductor::reproducirPistaDisco(const Cancion& cancion, int indiceActual,
     liberarSonidoActual();
 
     sonidoActual = new ma_sound;
-    ma_result res = ma_sound_init_from_file(motor, cancion.getRutaMp3(), 0, nullptr, nullptr, sonidoActual);
+    ma_result res = ma_sound_init_from_file(motor, ruta.c_str(), 0, nullptr, nullptr, sonidoActual);
     if (res != MA_SUCCESS) {
-        std::cerr << "Error al cargar el archivo MP3: " << cancion.getRutaMp3() << "\n";
+        std::cerr << "Error al cargar el archivo MP3: " << ruta << "\n";
         delete sonidoActual;
         sonidoActual = nullptr;
         return false;
@@ -98,18 +83,20 @@ bool Reproductor::reproducirPistaDisco(const Cancion& cancion, int indiceActual,
         return false;
     }
 
-    copiarCadena(rutaActual, cancion.getRutaMp3());
+    rutaActual = ruta;
     enPausa = false;
 
+    const std::string& titulo = cancion.getTitulo();
     std::cout << "Reproduciendo [" << (indiceActual + 1) << "/" << totalCanciones << "]: "
-              << (cancion.getTitulo() ? cancion.getTitulo() : "Sin título")
+              << (titulo.empty() ? "Sin título" : titulo)
               << "\n" << std::flush;
 
     return true;
 }
 
 bool Reproductor::reproducirCancion(const Cancion& cancion) {
-    if (cancion.getRutaMp3() == nullptr || cancion.getRutaMp3()[0] == '\0') {
+    const std::string& ruta = cancion.getRutaMp3();
+    if (ruta.empty()) {
         std::cerr << "Error: canción o ruta MP3 no válida.\n";
         return false;
     }
@@ -121,9 +108,9 @@ bool Reproductor::reproducirCancion(const Cancion& cancion) {
     liberarSonidoActual();
 
     sonidoActual = new ma_sound;
-    ma_result res = ma_sound_init_from_file(motor, cancion.getRutaMp3(), 0, nullptr, nullptr, sonidoActual);
+    ma_result res = ma_sound_init_from_file(motor, ruta.c_str(), 0, nullptr, nullptr, sonidoActual);
     if (res != MA_SUCCESS) {
-        std::cerr << "Error al cargar el archivo MP3: " << cancion.getRutaMp3() << "\n";
+        std::cerr << "Error al cargar el archivo MP3: " << ruta << "\n";
         delete sonidoActual;
         sonidoActual = nullptr;
         return false;
@@ -136,11 +123,12 @@ bool Reproductor::reproducirCancion(const Cancion& cancion) {
         return false;
     }
 
-    copiarCadena(rutaActual, cancion.getRutaMp3());
+    rutaActual = ruta;
     enPausa = false;
 
+    const std::string& titulo = cancion.getTitulo();
     std::cout << "Reproduciendo: "
-              << (cancion.getTitulo() ? cancion.getTitulo() : "Sin título")
+              << (titulo.empty() ? "Sin título" : titulo)
               << "\n" << std::flush;
 
     return true;
@@ -197,6 +185,6 @@ bool Reproductor::estaEnPausa() const {
     return enPausa;
 }
 
-const char* Reproductor::getRutaActual() const {
+const std::string& Reproductor::getRutaActual() const {
     return rutaActual;
 }

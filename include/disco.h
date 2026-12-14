@@ -1,17 +1,17 @@
 #ifndef DISCO_H
 #define DISCO_H
 
+#include <string>
 #include "cancion.h"
 
 class Disco {
     private:
         int id;
-        char* titulo;
-        char* artista;
+        std::string titulo;
+        std::string artista;
         Cancion* canciones;
         int cantidadCanciones;
 
-        void copiarCadena(char*& destino, const char* origen);
         void liberarCanciones();
 
     public:
@@ -21,14 +21,14 @@ class Disco {
         ~Disco();
 
         int getId() const;
-        const char* getTitulo() const;
-        const char* getArtista() const;
+        const std::string& getTitulo() const;
+        const std::string& getArtista() const;
         const Cancion* getCanciones() const;
         int getCantidadCanciones() const;
 
         void setId(int id);
-        void setTitulo(const char* titulo);
-        void setArtista(const char* artista);
+        void setTitulo(const std::string& titulo);
+        void setArtista(const std::string& artista);
         void setCanciones(const Cancion* canciones, int cantidad);
         void setCantidadCanciones(int cantidadCanciones);
         void agregarCancion(const Cancion& cancion);

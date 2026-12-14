@@ -1,21 +1,4 @@
 #include "disco.h"
-#include <cstring>
-
-void Disco::copiarCadena(char*& destino, const char* origen) {
-    // 1. Liberar memoria anterior si existía
-    delete[] destino;
-    destino = nullptr;
-
-    // 2. Si el origen es nulo, dejar destino en nullptr de forma segura
-    if (origen == nullptr) {
-        return;
-    }
-
-    // 3. Reservar espacio exacto (+1 para el terminador '\0') y copiar
-    std::size_t longitud = std::strlen(origen) + 1;
-    destino = new char[longitud];
-    std::strcpy(destino, origen);
-}
 
 void Disco::liberarCanciones() {
     delete[] canciones;
@@ -23,12 +6,14 @@ void Disco::liberarCanciones() {
     cantidadCanciones = 0;
 }
 
-Disco::Disco() : id(0), titulo(nullptr), artista(nullptr), canciones(nullptr), cantidadCanciones(0) {}
+Disco::Disco() : id(0) {
+    canciones = nullptr;
+    cantidadCanciones = 0;
+}
 
-Disco::Disco(const Disco& otro) : id(otro.id), titulo(nullptr), artista(nullptr), canciones(nullptr), cantidadCanciones(0) {
-    copiarCadena(titulo, otro.titulo);
-    copiarCadena(artista, otro.artista);
-    setCanciones(otro.getCanciones(), otro.cantidadCanciones);
+Disco::Disco(const Disco& otro) 
+: id(otro.id), titulo(otro.titulo), artista(otro.artista),
+ canciones(otro.canciones), cantidadCanciones(otro.cantidadCanciones) {
 }
 
 Disco& Disco::operator=(const Disco& otro) {
@@ -37,19 +22,14 @@ Disco& Disco::operator=(const Disco& otro) {
     }
 
     id = otro.id;
-    copiarCadena(titulo, otro.titulo);
-    copiarCadena(artista, otro.artista);
-    setCanciones(otro.getCanciones(), otro.cantidadCanciones);
+    artista = otro.artista;
+    this->canciones = otro.canciones;
+    cantidadCanciones = otro.cantidadCanciones;
 
     return *this;
 }
 
 Disco::~Disco() {
-    id = 0;
-    delete[] titulo;
-    titulo = nullptr;
-    delete[] artista;
-    artista = nullptr;
     liberarCanciones();
 }
 
@@ -57,11 +37,11 @@ int Disco::getId() const {
     return id;
 }
 
-const char* Disco::getTitulo() const {
+const std::string& Disco::getTitulo() const {
     return titulo;
 }
 
-const char* Disco::getArtista() const {
+const std::string& Disco::getArtista() const {
     return artista;
 }
 
@@ -77,12 +57,12 @@ void Disco::setId(int id) {
     this->id = id;
 }
 
-void Disco::setTitulo(const char* titulo) {
-    copiarCadena(this->titulo, titulo);
+void Disco::setTitulo(const std::string& titulo) {
+    this->titulo = titulo;
 }
 
-void Disco::setArtista(const char* artista) {
-    copiarCadena(this->artista, artista);
+void Disco::setArtista(const std::string& artista) {
+    this->artista = artista;
 }
 
 

@@ -4,41 +4,39 @@ left to right direction
 
 class Cancion {
   - id : int
-  - titulo : char*
-  - rutaMp3 : char*
-  - copiarCadena(destino : char*&, origen : const char*) : void
+  - titulo : std::string
+  - rutaMp3 : std::string
   + Cancion()
   + Cancion(otra : const Cancion&)
   + operator=(otra : const Cancion&) : Cancion&
   + ~Cancion()
   + getId() : int
-  + getTitulo() : const char*
-  + getRutaMp3() : const char*
+  + getTitulo() : const std::string&
+  + getRutaMp3() : const std::string&
   + setId(id : int) : void
-  + setTitulo(titulo : const char*) : void
-  + setRutaMp3(rutaMp3 : const char*) : void
+  + setTitulo(titulo : const std::string&) : void
+  + setRutaMp3(rutaMp3 : const std::string&) : void
 }
 
 class Disco {
   - id : int
-  - titulo : char*
-  - artista : char*
+  - titulo : std::string
+  - artista : std::string
   - canciones : Cancion*
   - cantidadCanciones : int
-  - copiarCadena(destino : char*&, origen : const char*) : void
   - liberarCanciones() : void
   + Disco()
   + Disco(otro : const Disco&)
   + operator=(otro : const Disco&) : Disco&
   + ~Disco()
   + getId() : int
-  + getTitulo() : const char*
-  + getArtista() : const char*
+  + getTitulo() : const std::string&
+  + getArtista() : const std::string&
   + getCanciones() : const Cancion*
   + getCantidadCanciones() : int
   + setId(id : int) : void
-  + setTitulo(titulo : const char*) : void
-  + setArtista(artista : const char*) : void
+  + setTitulo(titulo : const std::string&) : void
+  + setArtista(artista : const std::string&) : void
   + setCanciones(canciones : const Cancion*, cantidad : int) : void
   + setCantidadCanciones(cantidadCanciones : int) : void
   + agregarCancion(cancion : const Cancion&) : void
@@ -66,8 +64,7 @@ class Reproductor {
   - sonidoActual : ma_sound*
   - inicializado : bool
   - enPausa : bool
-  - rutaActual : char*
-  - copiarCadena(destino : char*&, origen : const char*) : void
+  - rutaActual : std::string
   - liberarSonidoActual() : void
   - reproducirPistaDisco(cancion : const Cancion&, indiceActual : int, totalCanciones : int) : bool
   + Reproductor()
@@ -83,23 +80,22 @@ class Reproductor {
   + detener() : void
   + estaReproduciendo() : bool
   + estaEnPausa() : bool
-  + getRutaActual() : const char*
+  + getRutaActual() : const std::string&
 }
 
 class Repositorio {
-  - rutaDb : char*
+  - rutaDb : std::string
   - db : sqlite3*
-  - copiarCadena(destino : char*&, origen : const char*) : void
   - abrirConexion() : bool
   - cerrarConexion() : void
   - crearTablas() : bool
   - cargarCancionesDeDisco(discoId : int, discoDestino : Disco&) : bool
-  + Repositorio(rutaDb : const char*)
+  + Repositorio(rutaDb : const std::string&)
   + Repositorio(otro : const Repositorio&)
   + operator=(otro : const Repositorio&) : Repositorio&
   + ~Repositorio()
-  + getRutaDb() : const char*
-  + setRutaDb(rutaDb : const char*) : void
+  + getRutaDb() : const std::string&
+  + setRutaDb(rutaDb : const std::string&) : void
   + inicializar() : bool
   + cargarColeccion(coleccionDestino : Coleccion&) : bool
 }

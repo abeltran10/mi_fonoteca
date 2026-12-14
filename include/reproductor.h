@@ -4,6 +4,7 @@
 #include "cancion.h"
 #include "disco.h"
 #include "miniaudio.h"
+#include <string>
 
 class Reproductor {
 private:
@@ -11,30 +12,31 @@ private:
     ma_sound* sonidoActual;
     bool inicializado;
     bool enPausa;
-    char* rutaActual;
+    std::string rutaActual;
 
-    void copiarCadena(char*& destino, const char* origen);
     void liberarSonidoActual();
-    bool reproducirPistaDisco(const Cancion& cancion, int indiceActual, int totalCanciones);
 
 public:
     Reproductor();
+    ~Reproductor();
+
     Reproductor(const Reproductor&) = delete;
     Reproductor& operator=(const Reproductor&) = delete;
-    ~Reproductor();
 
     bool inicializar();
     void apagar();
 
+    bool reproducirPistaDisco(const Cancion& cancion, int indiceActual, int totalCanciones);
     bool reproducirCancion(const Cancion& cancion);
     bool reproducirDisco(const Disco& disco, int indiceInicio = 0);
+
     void pausar();
     void reanudar();
     void detener();
 
     bool estaReproduciendo() const;
     bool estaEnPausa() const;
-    const char* getRutaActual() const;
+    const std::string& getRutaActual() const;
 };
 
 #endif
