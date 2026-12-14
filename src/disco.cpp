@@ -22,8 +22,9 @@ Disco& Disco::operator=(const Disco& otro) {
     }
 
     id = otro.id;
+    titulo = otro.titulo;
     artista = otro.artista;
-    this->canciones = otro.canciones;
+    canciones = otro.canciones;
     cantidadCanciones = otro.cantidadCanciones;
 
     return *this;
