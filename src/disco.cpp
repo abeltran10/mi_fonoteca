@@ -17,14 +17,8 @@ Disco::Disco(const Disco& otro)
       artista(otro.artista),
       canciones(nullptr),
       cantidadCanciones(otro.cantidadCanciones) {
-    if (cantidadCanciones > 0 && otro.canciones != nullptr) {
-        canciones = new Cancion[cantidadCanciones];
-        for (int i = 0; i < cantidadCanciones; ++i) {
-            canciones[i] = otro.canciones[i];
-        }
-    } else {
-        cantidadCanciones = 0;
-    }
+    
+        setCanciones(otro.getCanciones(), otro.getCantidadCanciones());    
 }
 
 Disco& Disco::operator=(const Disco& otro) {
@@ -32,21 +26,11 @@ Disco& Disco::operator=(const Disco& otro) {
         return *this;
     }
 
-    delete[] canciones;
-    canciones = nullptr;
-    cantidadCanciones = 0;
-
     id = otro.id;
     titulo = otro.titulo;
     artista = otro.artista;
 
-    if (otro.cantidadCanciones > 0 && otro.canciones != nullptr) {
-        cantidadCanciones = otro.cantidadCanciones;
-        canciones = new Cancion[cantidadCanciones];
-        for (int i = 0; i < cantidadCanciones; ++i) {
-            canciones[i] = otro.canciones[i];
-        }
-    }
+    setCanciones(otro.getCanciones(), otro.getCantidadCanciones());
 
     return *this;
 }
