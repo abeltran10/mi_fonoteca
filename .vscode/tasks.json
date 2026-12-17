@@ -1,0 +1,20 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build fonoteca debug",
+            "type": "shell",
+            "command": "g++ -std=c++17 -g -O0 -Wall -Wextra -Iinclude src/*.cpp -o fonoteca -lsqlite3 -lpthread -ldl -lm",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}

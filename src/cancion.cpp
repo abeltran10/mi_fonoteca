@@ -37,11 +37,11 @@ void Cancion::setId(int id) {
     this->id = id;
 }
 
-void Cancion::setTitulo(const const std::string& titulo) {
+void Cancion::setTitulo(const std::string& titulo) {
     this->titulo = titulo;
 }
 
-void Cancion::setRutaMp3(const const std::string& rutaMp3) {
+void Cancion::setRutaMp3(const std::string& rutaMp3) {
     this->rutaMp3 = rutaMp3;
 }
 
