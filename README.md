@@ -5,17 +5,20 @@ Aplicación desarrollada con C++ para reproducir mp3 desde tu propia fonoteca. U
 ## Compile & Run
 
 To compile
-bash```
+```
 make 
+
 ```
 
 To clean directory
-bash```
+```
 make clean
+
 ```
 To run
-bash```
+```
 ./fonoteca
+
 ```
 - Crea un archivo fonoteca.db en $HOME/.mi_fonoteca/ y arranca la aplicación para crear las tablas. 
 - Hay dos scripts, inserts_sqlite.sh lee en tu HOME la carpeta Coleccion y crea los inserts para la base de datos SQLite.
