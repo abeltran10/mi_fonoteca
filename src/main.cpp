@@ -318,6 +318,12 @@ void listarYReproducirPlaylist(const Playlist& playlist) {
             return;
         }
 
+        for (int i = 0; i < total; ++i) {
+            std::cout << "ID: [" << canciones[i].getId() << "]: "
+                      << (canciones[i].getTitulo().empty() ? "Sin título" : canciones[i].getTitulo())
+                      << "\n";
+        }
+
         std::cout << "Controles: [p] Pausar/Reanudar | [n] Siguiente | [s/q] Parar\n>" << std::flush;
 
         bool detenido = false;
@@ -406,7 +412,7 @@ void menuPlaylist(Playlist& playlist, const Coleccion& coleccion) {
         std::string entrada;
 
         std::cout << "\n=== PLAYLISTS ===\n"
-                  << "1-Reploducir playlist\n"
+                  << "1-Reproducir playlist\n"
                   << "2-Crear playlist\n"
                   << "q-Volver atrás\n>";
         
@@ -426,9 +432,6 @@ void menuPlaylist(Playlist& playlist, const Coleccion& coleccion) {
         if (entrada == "q" || entrada == "Q") {
             return;
         }
-
-        
-
         
     }
 }
