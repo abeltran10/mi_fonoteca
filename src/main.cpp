@@ -146,6 +146,7 @@ void controlarReproduccionCancion(const Cancion& cancion, Reproductor& reproduct
 void controlarReproduccionDisco(const Disco& disco, Reproductor& reproductor, int indiceInicio = 0) {
     const Cancion* pistas = disco.getCanciones();
     int total = disco.getCantidadCanciones();
+
     if (pistas == nullptr || total <= 0 || indiceInicio < 0 || indiceInicio >= total) {
         return;
     }
@@ -164,7 +165,7 @@ void controlarReproduccionDisco(const Disco& disco, Reproductor& reproductor, in
     }
 }
 
-void menuDisco(const Disco& disco, Reproductor& reproductor) {
+void menuDisco(const Disco& disco, Reproductor& reproductor) {    
     while (true) {
         mostrarCancionesDisco(disco);
         std::cout << "\nOpciones:\n"
@@ -294,9 +295,8 @@ void menuPlaylistCanciones(Playlist& playlist, const Disco& disco) {
         
 }
 
-void listarYReproducirPlaylist(const Playlist& playlist) {
+void listarYReproducirPlaylist(const Playlist& playlist, Reproductor& reproductor) {
     std::string entrada;
-    Reproductor reproductor;
     int indiceInicio = 0;
     const std::string& tituloPlaylist = playlist.getTitulo();
 
@@ -407,7 +407,7 @@ void crearPlayList(Playlist& playlist, const Coleccion& coleccion) {
 
 }
 
-void menuPlaylist(Playlist& playlist, const Coleccion& coleccion) {
+void menuPlaylist(Playlist& playlist, const Coleccion& coleccion, Reproductor& reproductor) {
     while(true) {
         std::string entrada;
 
@@ -422,7 +422,7 @@ void menuPlaylist(Playlist& playlist, const Coleccion& coleccion) {
         }
         
         if (entrada == "1") {
-            listarYReproducirPlaylist(playlist);
+            listarYReproducirPlaylist(playlist, reproductor);
         } else if (entrada == "2") {
             crearPlayList(playlist, coleccion);
         } else if (entrada == "q" || entrada == "Q") {
@@ -472,7 +472,7 @@ int main() {
         } else if (opcion == "1") {
             listarYSeleccionarDisco(coleccion, reproductor);
         } else if (opcion == "2") {
-            menuPlaylist(playlist, coleccion);
+            menuPlaylist(playlist, coleccion, reproductor);
         } else {
             std::cout << "Opción no válida.\n";
         }
