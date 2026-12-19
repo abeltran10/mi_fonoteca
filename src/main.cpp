@@ -3,6 +3,7 @@
 #include "disco.h"
 #include "repositorio.h"
 #include "reproductor.h"
+#include "playlist.h"
 
 #include <sys/select.h>
 #include <termios.h>
@@ -239,6 +240,199 @@ void listarYSeleccionarDisco(const Coleccion& coleccion, Reproductor& reproducto
     }
 }
 
+int esperarMientrasSuenaPlaylist(Reproductor& reproductor) {
+    while (reproductor.estaReproduciendo() || reproductor.estaEnPausa()) {
+        char tecla = leerTeclaSinBloqueo();
+        if (tecla == 's' || tecla == 'S' || tecla == 'q' || tecla == 'Q') {
+            reproductor.detener();
+            std::cout << "Reproducción detenida.\n";
+            return -1;
+        }
+        if (tecla == 'n' || tecla == 'N') {
+            reproductor.detener();
+            return 1;
+        }
+        if (tecla == 'p' || tecla == 'P') {
+            if (reproductor.estaEnPausa()) {
+                reproductor.reanudar();
+                std::cout << "Reanudado.\n" << std::flush;
+            } else {
+                reproductor.pausar();
+                std::cout << "Pausado.\n" << std::flush;
+            }
+        }
+    }
+    return 0;
+}
+
+void menuPlaylistCanciones(Playlist& playlist, const Disco& disco) {
+    while (true) {
+        mostrarCancionesDisco(disco);
+        std::cout << "\nOpciones:\n"
+                  << "  - ID de canción para añadirla\n"
+                  << "  - 'q' volver a atrás\n> ";
+
+        std::string entrada;
+        if (!(std::cin >> entrada)) {
+            limpiarEntrada();
+            continue;
+        }
+
+        if (entrada == "q" || entrada == "Q") {
+            return;
+        }
+
+        int idCancion = std::stoi(entrada);
+        const Cancion* cancion = disco.buscarCancionPorId(idCancion);
+        if (cancion == nullptr) {
+            std::cout << "No se encontró ninguna canción con ID " << idCancion << ".\n";
+            continue;
+        } 
+        
+        playlist.agregarCancion(*cancion);
+    }    
+        
+}
+
+void listarYReproducirPlaylist(const Playlist& playlist) {
+    std::string entrada;
+    Reproductor reproductor;
+    int indiceInicio = 0;
+    const std::string& tituloPlaylist = playlist.getTitulo();
+
+    while (true) {      
+
+        std::cout << "\n--- Playlist [" << playlist.getId() << "]: "
+              << (tituloPlaylist.empty() ? "Sin título" : tituloPlaylist)
+              << " ---\n";
+
+        const Cancion* canciones = playlist.getCanciones();
+        int total = playlist.getCantidadCanciones();
+
+        if (canciones == nullptr || total <= 0) {
+            std::cout << "Esta playlist no tiene canciones.\n";
+            return;
+        }
+
+        if (canciones == nullptr || total <= 0 || indiceInicio >= total) {
+            return;
+        }
+
+        std::cout << "Controles: [p] Pausar/Reanudar | [n] Siguiente | [s/q] Parar\n>" << std::flush;
+
+        bool detenido = false;
+        for (int i = indiceInicio; i < total; ++i) {
+            if (!reproductor.reproducirPlaylist(playlist, i)) {
+                continue;
+            }
+
+            int estado = esperarMientrasSuenaPlaylist(reproductor);
+            if (estado == -1) {
+                detenido = true;
+                break;
+            }
+        }
+
+        if (detenido) {
+            return;
+        }
+
+        return;
+    }
+    
+
+}
+
+void crearPlayList(Playlist& playlist, const Coleccion& coleccion) {
+        std::string entrada;
+        
+        std::cout << "\nIntroduce nombre para la playlist o 'q' para volver al menú:\n> ";
+        if (!(std::cin >> entrada)) {
+            limpiarEntrada();
+        }
+
+        if (entrada == "q" || entrada == "Q") {
+            return;
+        }
+        
+        playlist.setTitulo(entrada);
+        limpiarEntrada();
+        
+        while (true) {
+            std::cout << "\n=== COLECCIÓN DE DISCOS ===\n";
+            const Disco* discos = coleccion.getDiscos();
+            int total = coleccion.getCantidadDiscos();
+
+            if (discos == nullptr || total <= 0) {
+                std::cout << "No hay discos cargados en la colección.\n";
+                return;
+            }
+
+            for (int i = 0; i < total; ++i) {
+                const std::string& tituloDisco = discos[i].getTitulo();
+                const std::string& artistaDisco = discos[i].getArtista();
+                std::cout << "  ID " << discos[i].getId() << ": "
+                        << (tituloDisco.empty() ? "Sin título" : tituloDisco)
+                        << " - "
+                        << (artistaDisco.empty() ? "Artista desconocido" : artistaDisco)
+                        << "\n";
+            }
+
+            std::cout << "\nIntroduce el ID del disco o 'q' para volver al menú:\n> ";
+            if (!(std::cin >> entrada)) {
+                limpiarEntrada();
+                continue;
+            }
+
+            if (entrada == "q" || entrada == "Q") {
+                return;
+            }
+
+            int idDisco = std::stoi(entrada);
+            const Disco* disco = coleccion.buscarDiscoPorId(idDisco);
+            if (disco == nullptr) {
+                std::cout << "No existe un disco con ID " << idDisco << ".\n";
+                continue;
+            }
+
+            menuPlaylistCanciones(playlist, *disco);
+        }
+        
+
+}
+
+void menuPlaylist(Playlist& playlist, const Coleccion& coleccion) {
+    while(true) {
+        std::string entrada;
+
+        std::cout << "\n=== PLAYLISTS ===\n"
+                  << "1-Reploducir playlist\n"
+                  << "2-Crear playlist\n"
+                  << "q-Volver atrás\n>";
+        
+        if (!(std::cin >> entrada)) {
+            limpiarEntrada();
+            continue;
+        }
+        
+        if (entrada == "1") {
+            listarYReproducirPlaylist(playlist);
+        } else if (entrada == "2") {
+            crearPlayList(playlist, coleccion);
+        } else if (entrada == "q" || entrada == "Q") {
+            return;
+        }
+
+        if (entrada == "q" || entrada == "Q") {
+            return;
+        }
+
+        
+
+        
+    }
+}
+
 } // namespace
 
 int main() {
@@ -246,6 +440,7 @@ int main() {
     Repositorio repo(rutaDb);
 
     Coleccion coleccion;
+    Playlist playlist;
 
     if (!repo.cargarColeccion(coleccion)) {
         std::cerr << "Error: no se pudo cargar la base de datos '" << rutaDb << "'.\n";
@@ -260,7 +455,8 @@ int main() {
                   << "        FONOTECA C++\n"
                   << "==============================\n"
                   << "1-Listar coleccion\n"
-                  << "2-Salir\n> ";
+                  << "2-Menú playlist\n"
+                  << "q-Salir\n> ";
 
         std::string opcion;
         if (!(std::cin >> opcion)) {
@@ -268,10 +464,12 @@ int main() {
             continue;
         }
 
-        if (opcion == "2" || opcion == "q" || opcion == "Q") {
+        if (opcion == "q" || opcion == "Q") {
             break;
         } else if (opcion == "1") {
             listarYSeleccionarDisco(coleccion, reproductor);
+        } else if (opcion == "2") {
+            menuPlaylist(playlist, coleccion);
         } else {
             std::cout << "Opción no válida.\n";
         }

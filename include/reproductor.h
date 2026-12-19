@@ -3,6 +3,7 @@
 
 #include "cancion.h"
 #include "disco.h"
+#include "playlist.h"
 #include "miniaudio.h"
 #include <string>
 
@@ -29,6 +30,7 @@ public:
     bool reproducirPistaDisco(const Cancion& cancion, int indiceActual, int totalCanciones);
     bool reproducirCancion(const Cancion& cancion);
     bool reproducirDisco(const Disco& disco, int indiceInicio = 0);
+    bool reproducirPlaylist(const Playlist& playlist, int indiceInicio = 0);
 
     void pausar();
     void reanudar();

@@ -155,6 +155,27 @@ bool Reproductor::reproducirDisco(const Disco& disco, int indiceInicio) {
     return reproducirPistaDisco(pistas[indiceInicio], indiceInicio, total);
 }
 
+bool Reproductor::reproducirPlaylist(const Playlist& playlist, int indiceInicio) {
+    if (playlist.getCanciones() == nullptr || playlist.getCantidadCanciones() <= 0) {
+        std::cerr << "Error: la playlist no tiene canciones.\n";
+        return false;
+    }
+
+    if (indiceInicio < 0 || indiceInicio >= playlist.getCantidadCanciones()) {
+        std::cerr << "Error: índice de canción fuera de rango.\n";
+        return false;
+    }
+
+    if (!inicializar()) {
+        return false;
+    }
+
+    const Cancion* pistas = playlist.getCanciones();
+    int total = playlist.getCantidadCanciones();
+
+    return reproducirPistaDisco(pistas[indiceInicio], indiceInicio, total);
+}
+
 void Reproductor::pausar() {
     if (sonidoActual != nullptr && !enPausa && ma_sound_is_playing(sonidoActual)) {
         ma_sound_stop(sonidoActual);
