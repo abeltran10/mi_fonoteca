@@ -165,21 +165,6 @@ void reproducirCancionConControles(const Cancion& cancion, Reproductor& reproduc
     }
 }
 
-template <typename ReproducirFn>
-void reproducirSecuencia(int total, ReproducirFn&& reproducirIndice) {
-    if (total <= 0) {
-        return;
-    }
-    std::cout << "Controles: [p] Pausar/Reanudar | [n] Siguiente | [s/q] Parar\n" << std::flush;
-    for (int i = 0; i < total; ++i) {
-        if (!reproducirIndice(i)) {
-            continue;
-        }
-        if (esperarMientrasSuena(reproducirIndice, true), false) {
-        }
-    }
-}
-
 void reproducirDiscoCompleto(const Disco& disco, Reproductor& reproductor) {
     int total = disco.getCantidadCanciones();
     if (disco.getCanciones() == nullptr || total <= 0) {
